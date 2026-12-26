@@ -1,3 +1,5 @@
+import csv
+import io
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,7 +50,32 @@ def norm_header(text):
     return " ".join(text.split())
 
 
+class Semicolon(csv.excel):
+    delimiter = ";"
+
+
+def read_csv(path):
+    raw = path.read_bytes()
+    # из 1С и старого экселя часто приходит cp1251
+    for enc in ("utf-8-sig", "cp1251"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    try:
+        dialect = csv.Sniffer().sniff(text[:4096], delimiters=";,\t")
+    except csv.Error:
+        dialect = Semicolon
+    return [row for row in csv.reader(io.StringIO(text), dialect)]
+
+
 def read_rows(path):
+    path = Path(path)
+    if path.suffix.lower() in (".csv", ".txt"):
+        return read_csv(path)
+    if path.suffix.lower() == ".xls":
+        raise ValueError("старый формат .xls не читаю, пересохраните файл как .xlsx")
     wb = load_workbook(path, read_only=True, data_only=True)
     ws = wb.worksheets[0]
     rows = [list(r) for r in ws.iter_rows(values_only=True)]
