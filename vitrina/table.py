@@ -26,6 +26,7 @@ class Table:
     columns: dict  # роль -> индекс колонки
     attr_columns: list  # остальные колонки, из них характеристики
     products: list
+    warnings: list = field(default_factory=list)
 
 
 # названия колонок, которые встречаются в прайсах. сравниваю без регистра и знаков
@@ -53,6 +54,17 @@ def read_rows(path):
     rows = [list(r) for r in ws.iter_rows(values_only=True)]
     wb.close()
     return rows
+
+
+def parse_price(value):
+    # "4 990", "12990 руб.", "1 990,50 ₽" -> число. непонятное -> None
+    if value in (None, ""):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value).replace("\xa0", "").replace(" ", "").replace(",", ".")
+    m = re.search(r"\d+(?:\.\d+)?", text)
+    return float(m.group()) if m else None
 
 
 def cell(value):
@@ -95,19 +107,21 @@ def load_table(path):
     used = set(columns.values())
     attr_columns = [i for i, h in enumerate(headers) if h and i not in used]
 
-    products = []
+    products, warnings = [], []
     for n, row in enumerate(rows[start + 1:], start=start + 2):
         values = [cell(v) for v in row]
         values += [""] * (len(headers) - len(values))
         get = lambda role: values[columns[role]] if role in columns else ""
         if not any(values):
             continue
-        price, old_price = get("price"), get("old_price")
+        price, old_price = parse_price(get("price")), parse_price(get("old_price"))
+        if get("price") and price is None:
+            warnings.append(f"строка {n}: не понял цену «{get('price')}»")
         products.append(Product(
             sku=get("sku"),
             name=get("name"),
-            price=float(price) if price else None,
-            old_price=float(old_price) if old_price else None,
+            price=price,
+            old_price=old_price if old_price and price and old_price > price else None,
             category=get("category"),
             brand=get("brand"),
             description=get("description"),
@@ -115,4 +129,4 @@ def load_table(path):
             row=n,
             attrs={headers[i]: values[i] for i in attr_columns if values[i]},
         ))
-    return Table(headers, columns, attr_columns, products)
+    return Table(headers, columns, attr_columns, products, warnings)
