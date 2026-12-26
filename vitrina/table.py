@@ -76,17 +76,27 @@ def find_columns(headers):
     return found
 
 
+def find_header_row(rows, limit=20):
+    # сверху в прайсах часто шапка: название фирмы, дата и тп.
+    # заголовок - первая строка, где есть артикул и ещё хотя бы одна знакомая колонка
+    for i, row in enumerate(rows[:limit]):
+        columns = find_columns(row)
+        if "sku" in columns and len(columns) >= 2:
+            return i, columns
+    return None, {}
+
+
 def load_table(path):
     rows = read_rows(Path(path))
-    headers = [cell(h) for h in rows[0]]
-    columns = find_columns(headers)
-    if "sku" not in columns:
-        raise ValueError("не нашёл колонку с артикулом")
+    start, columns = find_header_row(rows)
+    if start is None:
+        raise ValueError("не нашёл строку с заголовками: нужна колонка «Артикул» и хотя бы «Название» или «Цена»")
+    headers = [cell(h) for h in rows[start]]
     used = set(columns.values())
     attr_columns = [i for i, h in enumerate(headers) if h and i not in used]
 
     products = []
-    for n, row in enumerate(rows[1:], start=2):
+    for n, row in enumerate(rows[start + 1:], start=start + 2):
         values = [cell(v) for v in row]
         values += [""] * (len(headers) - len(values))
         get = lambda role: values[columns[role]] if role in columns else ""
