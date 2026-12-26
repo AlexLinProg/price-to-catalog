@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -9,7 +10,11 @@ class Product:
     sku: str
     name: str
     price: float | None = None
+    old_price: float | None = None
     category: str = ""
+    brand: str = ""
+    description: str = ""
+    stock: str = ""
     row: int = 0
     attrs: dict = field(default_factory=dict)
     photos: list = field(default_factory=list)
@@ -19,15 +24,27 @@ class Product:
 class Table:
     headers: list
     columns: dict  # роль -> индекс колонки
+    attr_columns: list  # остальные колонки, из них характеристики
     products: list
 
 
+# названия колонок, которые встречаются в прайсах. сравниваю без регистра и знаков
 COLUMNS = {
-    "sku": ["артикул", "sku"],
-    "name": ["название", "наименование"],
-    "price": ["цена"],
-    "category": ["категория"],
+    "sku": ["артикул", "арт", "sku", "код", "код товара", "article", "vendor code"],
+    "name": ["название", "наименование", "товар", "name", "title"],
+    "old_price": ["старая цена", "цена до скидки", "old price"],
+    "price": ["цена", "цена руб", "розничная цена", "розница", "стоимость", "price"],
+    "category": ["категория", "раздел", "группа", "category"],
+    "brand": ["бренд", "производитель", "марка", "brand"],
+    "description": ["описание", "description"],
+    "stock": ["наличие", "остаток", "количество", "кол во", "stock", "qty"],
 }
+
+
+def norm_header(text):
+    text = cell(text).lower().replace("ё", "е")
+    text = re.sub(r"[^\w]+", " ", text)
+    return " ".join(text.split())
 
 
 def read_rows(path):
@@ -49,10 +66,13 @@ def cell(value):
 def find_columns(headers):
     found = {}
     for i, h in enumerate(headers):
-        h = cell(h).lower()
+        h = norm_header(h)
+        if not h:
+            continue
         for role, names in COLUMNS.items():
             if role not in found and h in names:
                 found[role] = i
+                break
     return found
 
 
@@ -62,6 +82,8 @@ def load_table(path):
     columns = find_columns(headers)
     if "sku" not in columns:
         raise ValueError("не нашёл колонку с артикулом")
+    used = set(columns.values())
+    attr_columns = [i for i, h in enumerate(headers) if h and i not in used]
 
     products = []
     for n, row in enumerate(rows[1:], start=2):
@@ -70,12 +92,17 @@ def load_table(path):
         get = lambda role: values[columns[role]] if role in columns else ""
         if not any(values):
             continue
-        price = get("price")
+        price, old_price = get("price"), get("old_price")
         products.append(Product(
             sku=get("sku"),
             name=get("name"),
             price=float(price) if price else None,
+            old_price=float(old_price) if old_price else None,
             category=get("category"),
+            brand=get("brand"),
+            description=get("description"),
+            stock=get("stock"),
             row=n,
+            attrs={headers[i]: values[i] for i in attr_columns if values[i]},
         ))
-    return Table(headers, columns, products)
+    return Table(headers, columns, attr_columns, products)
