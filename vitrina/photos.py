@@ -39,8 +39,8 @@ def match_photos(products, folder):
     by_key = {}
     for p in products:
         key = norm_sku(p.sku)
-        if key and key not in by_key:
-            by_key[key] = p
+        if key:
+            by_key.setdefault(key, []).append(p)
 
     found = {}
     orphans = []
@@ -52,5 +52,6 @@ def match_photos(products, folder):
             found.setdefault(key, []).append((num, path.name, path))
 
     for key, items in found.items():
-        by_key[key].photos = [path for _, _, path in sorted(items)]
+        for p in by_key[key]:  # у дублей одинаковые фото
+            p.photos = [path for _, _, path in sorted(items)]
     return orphans
