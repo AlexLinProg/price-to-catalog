@@ -2,6 +2,7 @@ import argparse
 import sys
 
 from .check import check
+from .config import load_config
 from .photos import match_photos
 from .table import load_table
 
@@ -37,10 +38,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="vitrina", description="Прайс + папка с фото = каталог одним файлом")
     ap.add_argument("price", help="прайс .xlsx или .csv")
     ap.add_argument("photos", help="папка с фото")
+    ap.add_argument("-c", "--config", help="настройки магазина, см. shop.example.toml")
     args = ap.parse_args(argv)
 
     try:
-        table = load_table(args.price)
+        cfg = load_config(args.config)
+    except (OSError, ValueError) as e:
+        print(f"не смог прочитать настройки: {e}", file=sys.stderr)
+        return 2
+    try:
+        table = load_table(args.price, cfg.columns)
     except (ValueError, OSError) as e:
         print(f"не смог прочитать прайс: {e}", file=sys.stderr)
         return 2

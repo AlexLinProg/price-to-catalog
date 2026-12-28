@@ -102,32 +102,36 @@ def cell(value):
     return str(value).strip()
 
 
-def find_columns(headers):
+def find_columns(headers, custom=None):
+    names_by_role = {role: list(names) for role, names in COLUMNS.items()}
+    for role, name in (custom or {}).items():
+        if role in names_by_role:
+            names_by_role[role].insert(0, norm_header(name))
     found = {}
     for i, h in enumerate(headers):
         h = norm_header(h)
         if not h:
             continue
-        for role, names in COLUMNS.items():
+        for role, names in names_by_role.items():
             if role not in found and h in names:
                 found[role] = i
                 break
     return found
 
 
-def find_header_row(rows, limit=20):
+def find_header_row(rows, custom=None, limit=20):
     # сверху в прайсах часто шапка: название фирмы, дата и тп.
     # заголовок - первая строка, где есть артикул и ещё хотя бы одна знакомая колонка
     for i, row in enumerate(rows[:limit]):
-        columns = find_columns(row)
+        columns = find_columns(row, custom)
         if "sku" in columns and len(columns) >= 2:
             return i, columns
     return None, {}
 
 
-def load_table(path):
+def load_table(path, custom_columns=None):
     rows = read_rows(Path(path))
-    start, columns = find_header_row(rows)
+    start, columns = find_header_row(rows, custom_columns)
     if start is None:
         raise ValueError("не нашёл строку с заголовками: нужна колонка «Артикул» и хотя бы «Название» или «Цена»")
     headers = [cell(h) for h in rows[start]]
