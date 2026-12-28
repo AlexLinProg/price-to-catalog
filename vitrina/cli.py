@@ -1,6 +1,8 @@
 import argparse
 import sys
+from pathlib import Path
 
+from .build import build_catalog
 from .check import check
 from .config import load_config
 from .photos import match_photos
@@ -39,6 +41,8 @@ def main(argv=None):
     ap.add_argument("price", help="прайс .xlsx или .csv")
     ap.add_argument("photos", help="папка с фото")
     ap.add_argument("-c", "--config", help="настройки магазина, см. shop.example.toml")
+    ap.add_argument("-o", "--out", default="catalog.html", help="куда сохранить каталог (по умолчанию catalog.html)")
+    ap.add_argument("--check", action="store_true", help="только проверить, каталог не собирать")
     args = ap.parse_args(argv)
 
     try:
@@ -53,4 +57,10 @@ def main(argv=None):
         return 2
     orphans = match_photos(table.products, args.photos)
     print_report(check(table, orphans))
+    if args.check:
+        return 0
+
+    out = Path(args.out)
+    out.write_text(build_catalog(table, cfg), encoding="utf-8")
+    print(f"\nкаталог: {out}")
     return 0

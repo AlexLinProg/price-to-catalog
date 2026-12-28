@@ -1,0 +1,51 @@
+:root {
+  --bg: #f4f4f1;
+  --card: #fff;
+  --text: #1d1d1b;
+  --muted: #77756f;
+  --accent: #e2572b;
+  --line: #e3e1dc;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+.top {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--bg);
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.shop h1 { margin: 0; font-size: 20px; }
+.shop p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.shop p:empty { display: none; }
+main { padding: 12px; max-width: 1100px; margin: 0 auto; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.card .pic {
+  aspect-ratio: 4 / 3;
+  background: #ecebe7 center / cover no-repeat;
+  display: flex; align-items: center; justify-content: center;
+  color: #b9b6ae; font-size: 32px; font-weight: 700;
+}
+.card .body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.card .name { font-size: 14px; }
+.card .sku { color: var(--muted); font-size: 12px; }
+.price { font-weight: 700; font-size: 16px; }
+.price s { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
