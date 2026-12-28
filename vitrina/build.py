@@ -2,10 +2,12 @@ import html
 import json
 from pathlib import Path
 
+from .images import ImageCache
+
 TEMPLATES = Path(__file__).parent / "templates"
 
 
-def product_data(p, i):
+def product_data(p, i, images):
     return {
         "id": i,
         "sku": p.sku,
@@ -16,6 +18,7 @@ def product_data(p, i):
         "brand": p.brand,
         "desc": p.description,
         "attrs": list(p.attrs.items()),
+        "img": [uri for uri in map(images.get, p.photos) if uri],
     }
 
 
@@ -24,8 +27,9 @@ def to_json(data):
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
-def build_catalog(table, cfg):
-    products = [product_data(p, i) for i, p in enumerate(table.products) if p.sku]
+def build_catalog(table, cfg, images=None):
+    images = images or ImageCache()
+    products = [product_data(p, i, images) for i, p in enumerate(table.products) if p.sku]
     data = {
         "shop": {"name": cfg.name, "note": cfg.note, "currency": cfg.currency},
         "products": products,

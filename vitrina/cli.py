@@ -5,6 +5,7 @@ from pathlib import Path
 from .build import build_catalog
 from .check import check
 from .config import load_config
+from .images import ImageCache
 from .photos import match_photos
 from .table import load_table
 
@@ -42,6 +43,7 @@ def main(argv=None):
     ap.add_argument("photos", help="папка с фото")
     ap.add_argument("-c", "--config", help="настройки магазина, см. shop.example.toml")
     ap.add_argument("-o", "--out", default="catalog.html", help="куда сохранить каталог (по умолчанию catalog.html)")
+    ap.add_argument("--size", type=int, default=900, help="до скольки пикселей ужимать фото (по умолчанию 900)")
     ap.add_argument("--check", action="store_true", help="только проверить, каталог не собирать")
     args = ap.parse_args(argv)
 
@@ -60,7 +62,10 @@ def main(argv=None):
     if args.check:
         return 0
 
+    images = ImageCache(args.size)
     out = Path(args.out)
-    out.write_text(build_catalog(table, cfg), encoding="utf-8")
-    print(f"\nкаталог: {out}")
+    out.write_text(build_catalog(table, cfg, images), encoding="utf-8")
+    for path in images.broken:
+        print(f"! не открылось фото {path.name}, пропустил")
+    print(f"\nкаталог: {out} ({out.stat().st_size // 1024} КБ)")
     return 0

@@ -22,7 +22,9 @@ function priceEl(p) {
 
 function card(p) {
   const c = el("article", "card");
-  const pic = el("div", "pic", (p.name || "?").trim()[0].toUpperCase());
+  const pic = el("div", "pic");
+  if (p.img.length) pic.style.backgroundImage = `url("${p.img[0]}")`;
+  else pic.textContent = (p.name || "?").trim()[0].toUpperCase();
   const body = el("div", "body");
   body.append(el("div", "name", p.name), el("div", "sku", "арт. " + p.sku), priceEl(p));
   c.append(pic, body);
