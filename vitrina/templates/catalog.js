@@ -2,6 +2,17 @@ const DATA = JSON.parse(document.getElementById("data").textContent);
 const SHOP = DATA.shop;
 const PRODUCTS = DATA.products;
 
+const state = { q: "" };
+
+// ё = е, регистр не важен
+function low(s) {
+  return String(s || "").toLowerCase().replace(/ё/g, "е");
+}
+
+for (const p of PRODUCTS) {
+  p.text = low([p.name, p.sku, p.brand, p.cat, p.desc, ...p.attrs.map(a => a[1])].join(" "));
+}
+
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -31,11 +42,21 @@ function card(p) {
   return c;
 }
 
-function render() {
-  const grid = document.getElementById("grid");
-  grid.replaceChildren(...PRODUCTS.map(card));
-  document.getElementById("empty").hidden = PRODUCTS.length > 0;
+function matches(p) {
+  const words = low(state.q).split(/\s+/).filter(Boolean);
+  return words.every(w => p.text.includes(w));
 }
+
+function render() {
+  const list = PRODUCTS.filter(matches);
+  document.getElementById("grid").replaceChildren(...list.map(card));
+  document.getElementById("empty").hidden = list.length > 0;
+}
+
+document.getElementById("q").addEventListener("input", e => {
+  state.q = e.target.value;
+  render();
+});
 
 document.getElementById("shop-name").textContent = SHOP.name;
 document.getElementById("shop-note").textContent = SHOP.note;
