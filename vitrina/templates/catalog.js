@@ -2,7 +2,7 @@ const DATA = JSON.parse(document.getElementById("data").textContent);
 const SHOP = DATA.shop;
 const PRODUCTS = DATA.products;
 
-const state = { q: "" };
+const state = { q: "", cat: "" };
 
 // ё = е, регистр не важен
 function low(s) {
@@ -43,6 +43,7 @@ function card(p) {
 }
 
 function matches(p) {
+  if (state.cat && p.cat !== state.cat) return false;
   const words = low(state.q).split(/\s+/).filter(Boolean);
   return words.every(w => p.text.includes(w));
 }
@@ -53,6 +54,22 @@ function render() {
   document.getElementById("empty").hidden = list.length > 0;
 }
 
+function renderCats() {
+  const nav = document.getElementById("cats");
+  if (!DATA.categories.length) return;
+  const chips = [["", "Все"], ...DATA.categories.map(c => [c, c])].map(([value, label]) => {
+    const b = el("button", "chip" + (state.cat === value ? " on" : ""), label);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      state.cat = value;
+      renderCats();
+      render();
+    });
+    return b;
+  });
+  nav.replaceChildren(...chips);
+}
+
 document.getElementById("q").addEventListener("input", e => {
   state.q = e.target.value;
   render();
@@ -60,4 +77,5 @@ document.getElementById("q").addEventListener("input", e => {
 
 document.getElementById("shop-name").textContent = SHOP.name;
 document.getElementById("shop-note").textContent = SHOP.note;
+renderCats();
 render();

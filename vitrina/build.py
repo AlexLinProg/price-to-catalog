@@ -30,8 +30,10 @@ def to_json(data):
 def build_catalog(table, cfg, images=None):
     images = images or ImageCache()
     products = [product_data(p, i, images) for i, p in enumerate(table.products) if p.sku]
+    categories = list(dict.fromkeys(p["cat"] for p in products if p["cat"]))
     data = {
         "shop": {"name": cfg.name, "note": cfg.note, "currency": cfg.currency},
+        "categories": categories,
         "products": products,
     }
     page = (TEMPLATES / "catalog.html").read_text(encoding="utf-8")
