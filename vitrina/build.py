@@ -1,5 +1,6 @@
 import html
 import json
+import re
 from pathlib import Path
 
 from .images import ImageCache
@@ -22,6 +23,30 @@ def product_data(p, i, images):
     }
 
 
+def natural_key(text):
+    # 60%, 65%, 75%, 100% - по числам, а не по буквам
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", text)]
+
+
+def make_filters(table, cfg, max_values=30):
+    candidates = []
+    if "brand" in table.columns:
+        candidates.append(("brand", table.headers[table.columns["brand"]], lambda p: p.brand))
+    for i in table.attr_columns:
+        name = table.headers[i]
+        if name not in cfg.no_filter:
+            candidates.append(("a:" + name, name, lambda p, name=name: p.attrs.get(name, "")))
+
+    filters = []
+    for key, label, get in candidates:
+        values = {get(p) for p in table.products if p.sku and get(p)}
+        # одно значение на всех или длинные тексты - это не фильтр
+        if not 2 <= len(values) <= max_values or any(len(v) > 40 for v in values):
+            continue
+        filters.append({"key": key, "label": label, "values": sorted(values, key=natural_key)})
+    return filters
+
+
 def to_json(data):
     # чтобы "</script>" в описании товара не закрыл тег
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -34,6 +59,7 @@ def build_catalog(table, cfg, images=None):
     data = {
         "shop": {"name": cfg.name, "note": cfg.note, "currency": cfg.currency},
         "categories": categories,
+        "filters": make_filters(table, cfg),
         "products": products,
     }
     page = (TEMPLATES / "catalog.html").read_text(encoding="utf-8")

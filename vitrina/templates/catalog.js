@@ -2,7 +2,7 @@ const DATA = JSON.parse(document.getElementById("data").textContent);
 const SHOP = DATA.shop;
 const PRODUCTS = DATA.products;
 
-const state = { q: "", cat: "" };
+const state = { q: "", cat: "", f: {} };
 
 // ё = е, регистр не важен
 function low(s) {
@@ -10,6 +10,9 @@ function low(s) {
 }
 
 for (const p of PRODUCTS) {
+  // значения для фильтров: brand и a:<колонка>
+  p.fv = { brand: p.brand };
+  for (const [k, v] of p.attrs) p.fv["a:" + k] = v;
   p.text = low([p.name, p.sku, p.brand, p.cat, p.desc, ...p.attrs.map(a => a[1])].join(" "));
 }
 
@@ -44,15 +47,63 @@ function card(p) {
 
 function matches(p) {
   if (state.cat && p.cat !== state.cat) return false;
+  for (const [key, set] of Object.entries(state.f)) {
+    if (set.size && !set.has(p.fv[key])) return false;
+  }
   const words = low(state.q).split(/\s+/).filter(Boolean);
   return words.every(w => p.text.includes(w));
+}
+
+function activeFilters() {
+  return Object.values(state.f).reduce((n, set) => n + set.size, 0);
 }
 
 function render() {
   const list = PRODUCTS.filter(matches);
   document.getElementById("grid").replaceChildren(...list.map(card));
   document.getElementById("empty").hidden = list.length > 0;
+  const n = activeFilters();
+  const badge = document.getElementById("f-count");
+  badge.hidden = !n;
+  badge.textContent = n;
+  document.getElementById("f-apply").textContent = "Показать " + list.length;
 }
+
+function renderFilters() {
+  const body = document.getElementById("f-body");
+  const groups = DATA.filters.map(f => {
+    const set = state.f[f.key] || (state.f[f.key] = new Set());
+    const g = el("div", "group");
+    const chips = el("div", "chips");
+    for (const v of f.values) {
+      const b = el("button", "chip" + (set.has(v) ? " on" : ""), v);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        set.has(v) ? set.delete(v) : set.add(v);
+        b.classList.toggle("on", set.has(v));
+        render();
+      });
+      chips.append(b);
+    }
+    g.append(el("h3", null, f.label), chips);
+    return g;
+  });
+  body.replaceChildren(...groups);
+}
+
+const sheet = document.getElementById("filters");
+document.getElementById("f-open").addEventListener("click", () => {
+  renderFilters();
+  sheet.showModal();
+});
+document.getElementById("f-close").addEventListener("click", () => sheet.close());
+document.getElementById("f-apply").addEventListener("click", () => sheet.close());
+document.getElementById("f-reset").addEventListener("click", () => {
+  state.f = {};
+  renderFilters();
+  render();
+});
+if (!DATA.filters.length) document.getElementById("f-open").hidden = true;
 
 function renderCats() {
   const nav = document.getElementById("cats");

@@ -14,13 +14,27 @@
     <h1 id="shop-name"></h1>
     <p id="shop-note"></p>
   </div>
-  <input id="q" class="search" type="search" placeholder="Поиск по названию или артикулу" autocomplete="off">
+  <div class="row">
+    <input id="q" class="search" type="search" placeholder="Поиск по названию или артикулу" autocomplete="off">
+    <button id="f-open" class="btn ghost" type="button">Фильтры <span id="f-count" class="count" hidden></span></button>
+  </div>
   <nav id="cats" class="chips"></nav>
 </header>
 <main>
   <div id="grid" class="grid"></div>
   <p id="empty" class="empty" hidden>Ничего не нашлось</p>
 </main>
+<dialog id="filters" class="sheet">
+  <div class="sheet-head">
+    <b>Фильтры</b>
+    <button id="f-close" class="x" type="button" aria-label="Закрыть">&times;</button>
+  </div>
+  <div id="f-body" class="sheet-body"></div>
+  <div class="sheet-foot">
+    <button id="f-reset" class="btn ghost" type="button">Сбросить</button>
+    <button id="f-apply" class="btn" type="button">Показать</button>
+  </div>
+</dialog>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 /*JS*/
