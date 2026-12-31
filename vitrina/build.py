@@ -66,7 +66,12 @@ def build_catalog(table, cfg, images=None):
     products = [product_data(p, i, images) for i, p in enumerate(table.products) if p.sku]
     categories = list(dict.fromkeys(p["cat"] for p in products if p["cat"]))
     data = {
-        "shop": {"name": cfg.name, "note": cfg.note, "currency": cfg.currency},
+        "shop": {
+            "name": cfg.name,
+            "note": cfg.note,
+            "currency": cfg.currency,
+            "greeting": cfg.greeting,
+        },
         "categories": categories,
         "filters": make_filters(table, cfg),
         "products": products,

@@ -143,6 +143,54 @@ function renderCart() {
   if (itemBox.open && current) updateItemButton();
 }
 
+function orderText() {
+  const rows = [...cart].map(([id, n], i) => {
+    const p = byId.get(id);
+    let row = `${i + 1}. ${p.name} (арт. ${p.sku}) - ${n} шт.`;
+    if (p.price != null) row += n > 1 ? ` x ${money(p.price)} = ${money(Math.round(p.price * n * 100) / 100)}` : `, ${money(p.price)}`;
+    else row += ", цена по запросу";
+    return row;
+  });
+  const out = [SHOP.greeting, "", ...rows, "", "Итого: " + totalText(cartTotal())];
+  const comment = document.getElementById("c-comment").value.trim();
+  if (comment) out.push("", comment);
+  return out.filter((r, i) => r || i).join("\n").trim();
+}
+
+function toast(text) {
+  let t = document.getElementById("toast");
+  if (!t) {
+    t = el("div", "toast");
+    t.id = "toast";
+    document.body.append(t);
+  }
+  t.textContent = text;
+  t.classList.add("on");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("on"), 1800);
+}
+
+// clipboard API есть не везде (например, файл открыт из мессенджера), тогда старый способ
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(() => true, () => copyOld(text));
+  }
+  return Promise.resolve(copyOld(text));
+}
+function copyOld(text) {
+  const ta = el("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  cartBox.append(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+
 function matches(p) {
   if (state.cat && p.cat !== state.cat) return false;
   if (state.stock && !p.stock) return false;
@@ -297,6 +345,9 @@ function openItem(p) {
 document.getElementById("i-close").addEventListener("click", () => itemBox.close());
 document.getElementById("cart-open").addEventListener("click", () => cartBox.showModal());
 document.getElementById("c-close").addEventListener("click", () => cartBox.close());
+document.getElementById("c-copy").addEventListener("click", () => {
+  copyText(orderText()).then(ok => toast(ok ? "Заказ скопирован" : "Не получилось скопировать"));
+});
 document.getElementById("c-clear").addEventListener("click", () => {
   if (!confirm("Убрать всё из корзины?")) return;
   cart.clear();

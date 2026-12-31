@@ -161,3 +161,15 @@ body.has-cart main { padding-bottom: 84px; }
 }
 .qty span { min-width: 22px; text-align: center; }
 .total { display: flex; justify-content: space-between; padding: 12px 0 4px; font-size: 17px; }
+.comment {
+  width: 100%; margin-top: 10px; padding: 9px 10px;
+  border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical;
+}
+.hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.sheet-foot .btn.ghost { flex: none; }
+.toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 20;
+  background: var(--text); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 14px;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.toast.on { opacity: 1; }
