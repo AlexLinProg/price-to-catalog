@@ -85,6 +85,24 @@ body {
 }
 .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.card { cursor: pointer; }
+.gallery {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  margin: 12px -16px 0; gap: 0; scrollbar-width: none;
+}
+.gallery::-webkit-scrollbar { display: none; }
+.gallery img { flex: none; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #f4f4f1; scroll-snap-align: center; }
+.gallery:empty { display: none; }
+.dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--text); }
+.dots:empty { display: none; }
+#item h2 { font-size: 19px; margin: 12px 0 6px; }
+.attrs { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 14px; }
+.attrs dt { color: var(--muted); }
+.attrs dd { margin: 0; }
+.desc { white-space: pre-line; margin: 12px 0 0; }
+.desc:empty { display: none; }
 main { padding: 12px; max-width: 1100px; margin: 0 auto; }
 .bar {
   display: flex; justify-content: space-between; align-items: center;
@@ -96,18 +114,8 @@ main { padding: 12px; max-width: 1100px; margin: 0 auto; }
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
-@media (min-width: 640px) { .bar {
-  display: flex; justify-content: space-between; align-items: center;
-  color: var(--muted); font-size: 13px; margin-bottom: 10px;
-}
-.bar select { border: 0; background: none; font: inherit; color: var(--text); }
-.grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 960px) { .bar {
-  display: flex; justify-content: space-between; align-items: center;
-  color: var(--muted); font-size: 13px; margin-bottom: 10px;
-}
-.bar select { border: 0; background: none; font: inherit; color: var(--text); }
-.grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(4, 1fr); } }
 .card {
   background: var(--card);
   border-radius: var(--radius);

@@ -43,6 +43,7 @@ function card(p) {
   body.append(el("div", "name", p.name), el("div", "sku", "арт. " + p.sku), priceEl(p));
   if (p.stockText) body.append(el("div", "stock", p.stockText));
   c.append(pic, body);
+  c.addEventListener("click", () => openItem(p));
   return c;
 }
 
@@ -152,6 +153,44 @@ document.getElementById("sort").addEventListener("change", e => {
   state.sort = e.target.value;
   render();
 });
+
+const itemBox = document.getElementById("item");
+
+function openItem(p) {
+  document.getElementById("i-sku").textContent = "арт. " + p.sku;
+  document.getElementById("i-name").textContent = p.name;
+  document.getElementById("i-price").replaceChildren(priceEl(p));
+  document.getElementById("i-stock").textContent = p.stockText;
+
+  const gallery = document.getElementById("i-gallery");
+  gallery.replaceChildren(...p.img.map((src, i) => {
+    const img = el("img");
+    img.src = src;
+    img.alt = p.name + (i ? " фото " + (i + 1) : "");
+    return img;
+  }));
+  gallery.scrollLeft = 0;
+  const dots = document.getElementById("i-dots");
+  dots.replaceChildren(...(p.img.length > 1 ? p.img.map((_, i) => el("i", i ? "" : "on")) : []));
+  gallery.onscroll = () => {
+    const i = Math.round(gallery.scrollLeft / gallery.clientWidth);
+    [...dots.children].forEach((d, j) => d.classList.toggle("on", i === j));
+  };
+
+  const rows = [];
+  if (p.brand) rows.push(["Бренд", p.brand]);
+  if (p.cat) rows.push(["Категория", p.cat]);
+  rows.push(...p.attrs);
+  document.getElementById("i-attrs").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", null, k), el("dd", null, v)]));
+  document.getElementById("i-desc").textContent = p.desc;
+  itemBox.showModal();
+}
+document.getElementById("i-close").addEventListener("click", () => itemBox.close());
+
+// клик по затемнению вокруг окна закрывает его
+for (const d of document.querySelectorAll("dialog")) {
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+}
 
 function renderCats() {
   const nav = document.getElementById("cats");
