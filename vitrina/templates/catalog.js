@@ -2,7 +2,7 @@ const DATA = JSON.parse(document.getElementById("data").textContent);
 const SHOP = DATA.shop;
 const PRODUCTS = DATA.products;
 
-const state = { q: "", cat: "", f: {}, min: null, max: null, stock: false };
+const state = { q: "", cat: "", f: {}, min: null, max: null, stock: false, sort: "" };
 
 // ё = е, регистр не важен
 function low(s) {
@@ -65,8 +65,25 @@ function activeFilters() {
   return n;
 }
 
+const SORTS = {
+  // без цены всегда в конце
+  cheap: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity),
+  dear: (a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity),
+  name: (a, b) => a.name.localeCompare(b.name, "ru"),
+};
+
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
 function render() {
   const list = PRODUCTS.filter(matches);
+  if (SORTS[state.sort]) list.sort(SORTS[state.sort]);
+  document.getElementById("found").textContent =
+    list.length + " " + plural(list.length, "товар", "товара", "товаров");
   document.getElementById("grid").replaceChildren(...list.map(card));
   document.getElementById("empty").hidden = list.length > 0;
   const n = activeFilters();
@@ -128,6 +145,11 @@ document.getElementById("f-reset").addEventListener("click", () => {
   for (const id of ["f-min", "f-max"]) document.getElementById(id).value = "";
   document.getElementById("f-stock").checked = false;
   renderFilters();
+  render();
+});
+
+document.getElementById("sort").addEventListener("change", e => {
+  state.sort = e.target.value;
   render();
 });
 

@@ -86,13 +86,28 @@ body {
 .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 main { padding: 12px; max-width: 1100px; margin: 0 auto; }
+.bar {
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--muted); font-size: 13px; margin-bottom: 10px;
+}
+.bar select { border: 0; background: none; font: inherit; color: var(--text); }
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 960px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 640px) { .bar {
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--muted); font-size: 13px; margin-bottom: 10px;
+}
+.bar select { border: 0; background: none; font: inherit; color: var(--text); }
+.grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 960px) { .bar {
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--muted); font-size: 13px; margin-bottom: 10px;
+}
+.bar select { border: 0; background: none; font: inherit; color: var(--text); }
+.grid { grid-template-columns: repeat(4, 1fr); } }
 .card {
   background: var(--card);
   border-radius: var(--radius);
