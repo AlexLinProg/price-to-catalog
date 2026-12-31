@@ -68,6 +68,26 @@
     <dl id="i-attrs" class="attrs"></dl>
     <p id="i-desc" class="desc"></p>
   </div>
+  <div class="sheet-foot">
+    <button id="i-add" class="btn" type="button">В корзину</button>
+  </div>
+</dialog>
+<button id="cart-open" class="cartbar" type="button" hidden>
+  <span>Корзина <span id="cart-n" class="count"></span></span>
+  <b id="cart-sum"></b>
+</button>
+<dialog id="cart" class="sheet">
+  <div class="sheet-head">
+    <b>Корзина</b>
+    <button id="c-close" class="x" type="button" aria-label="Закрыть">&times;</button>
+  </div>
+  <div class="sheet-body">
+    <div id="c-list"></div>
+    <div class="total"><span>Итого</span><b id="c-total"></b></div>
+  </div>
+  <div class="sheet-foot">
+    <button id="c-clear" class="btn ghost" type="button">Очистить</button>
+  </div>
 </dialog>
 <script id="data" type="application/json">__DATA__</script>
 <script>

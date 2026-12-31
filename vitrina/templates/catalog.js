@@ -42,9 +42,105 @@ function card(p) {
   const body = el("div", "body");
   body.append(el("div", "name", p.name), el("div", "sku", "арт. " + p.sku), priceEl(p));
   if (p.stockText) body.append(el("div", "stock", p.stockText));
+  body.append(addButton(p));
   c.append(pic, body);
   c.addEventListener("click", () => openItem(p));
   return c;
+}
+
+// корзина: id товара -> количество, хранится в браузере
+const CART_KEY = "vitrina:" + SHOP.name;
+const byId = new Map(PRODUCTS.map(p => [p.id, p]));
+let cart = new Map();
+try {
+  // артикул сверяем: если каталог пересобрали и порядок поменялся, старое не подмешается
+  for (const [id, sku, n] of JSON.parse(localStorage.getItem(CART_KEY) || "[]")) {
+    const p = byId.get(id);
+    if (p && p.sku === sku && p.stock && n > 0) cart.set(id, n);
+  }
+} catch (e) {}
+
+function saveCart() {
+  try {
+    localStorage.setItem(CART_KEY, JSON.stringify([...cart].map(([id, n]) => [id, byId.get(id).sku, n])));
+  } catch (e) {}
+}
+
+function setQty(p, n) {
+  if (n > 0) cart.set(p.id, n);
+  else cart.delete(p.id);
+  saveCart();
+  renderCart();
+}
+
+function addLabel(p) {
+  if (!p.stock) return p.stockText || "нет в наличии";
+  const n = cart.get(p.id);
+  return n ? "В корзине: " + n : "В корзину";
+}
+
+function addButton(p) {
+  const b = el("button", "btn add" + (cart.has(p.id) ? " in" : ""), addLabel(p));
+  b.type = "button";
+  b.disabled = !p.stock;
+  b.dataset.id = p.id;
+  b.addEventListener("click", e => {
+    e.stopPropagation();
+    setQty(p, (cart.get(p.id) || 0) + 1);
+  });
+  return b;
+}
+
+function cartTotal() {
+  let sum = 0, unknown = false, count = 0;
+  for (const [id, n] of cart) {
+    const p = byId.get(id);
+    count += n;
+    if (p.price == null) unknown = true;
+    else sum += p.price * n;
+  }
+  return { sum, unknown, count };
+}
+
+function totalText(t) {
+  return money(Math.round(t.sum * 100) / 100) + (t.unknown ? " + товары с ценой по запросу" : "");
+}
+
+function renderCart() {
+  const t = cartTotal();
+  document.getElementById("cart-open").hidden = !t.count;
+  document.body.classList.toggle("has-cart", t.count > 0);
+  document.getElementById("cart-n").textContent = t.count;
+  document.getElementById("cart-sum").textContent = money(Math.round(t.sum * 100) / 100);
+  document.getElementById("c-total").textContent = totalText(t);
+
+  const lines = [...cart].map(([id, n]) => {
+    const p = byId.get(id);
+    const line = el("div", "line");
+    const what = el("div", "what");
+    what.append(el("div", null, p.name), el("div", "sub", "арт. " + p.sku + " · " + money(p.price)));
+    const qty = el("div", "qty");
+    const minus = el("button", null, "−");
+    const plus = el("button", null, "+");
+    minus.type = plus.type = "button";
+    minus.setAttribute("aria-label", "меньше");
+    plus.setAttribute("aria-label", "больше");
+    minus.addEventListener("click", () => setQty(p, n - 1));
+    plus.addEventListener("click", () => setQty(p, n + 1));
+    qty.append(minus, el("span", null, n), plus);
+    line.append(what, qty);
+    return line;
+  });
+  document.getElementById("c-list").replaceChildren(...lines);
+  if (!t.count && cartBox.open) cartBox.close();
+
+  // подписи на кнопках в карточках без перерисовки всей сетки
+  for (const b of document.querySelectorAll(".add")) {
+    const p = byId.get(Number(b.dataset.id));
+    b.textContent = addLabel(p);
+    b.classList.toggle("in", cart.has(p.id));
+  }
+  if (itemBox.open && current) updateItemButton();
 }
 
 function matches(p) {
@@ -155,8 +251,21 @@ document.getElementById("sort").addEventListener("change", e => {
 });
 
 const itemBox = document.getElementById("item");
+const cartBox = document.getElementById("cart");
+let current = null;
+
+function updateItemButton() {
+  const b = document.getElementById("i-add");
+  b.textContent = addLabel(current);
+  b.disabled = !current.stock;
+}
+document.getElementById("i-add").addEventListener("click", () => {
+  setQty(current, (cart.get(current.id) || 0) + 1);
+});
 
 function openItem(p) {
+  current = p;
+  updateItemButton();
   document.getElementById("i-sku").textContent = "арт. " + p.sku;
   document.getElementById("i-name").textContent = p.name;
   document.getElementById("i-price").replaceChildren(priceEl(p));
@@ -186,6 +295,14 @@ function openItem(p) {
   itemBox.showModal();
 }
 document.getElementById("i-close").addEventListener("click", () => itemBox.close());
+document.getElementById("cart-open").addEventListener("click", () => cartBox.showModal());
+document.getElementById("c-close").addEventListener("click", () => cartBox.close());
+document.getElementById("c-clear").addEventListener("click", () => {
+  if (!confirm("Убрать всё из корзины?")) return;
+  cart.clear();
+  saveCart();
+  renderCart();
+});
 
 // клик по затемнению вокруг окна закрывает его
 for (const d of document.querySelectorAll("dialog")) {
@@ -217,3 +334,4 @@ document.getElementById("shop-name").textContent = SHOP.name;
 document.getElementById("shop-note").textContent = SHOP.note;
 renderCats();
 render();
+renderCart();
