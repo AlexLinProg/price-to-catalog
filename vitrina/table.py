@@ -17,6 +17,7 @@ class Product:
     brand: str = ""
     description: str = ""
     stock: str = ""
+    in_stock: bool | None = None  # None - в прайсе не указано
     row: int = 0
     attrs: dict = field(default_factory=dict)
     photos: list = field(default_factory=list)
@@ -94,6 +95,20 @@ def parse_price(value):
     return float(m.group()) if m else None
 
 
+def parse_stock(text):
+    # "12", "есть", "в наличии" - есть; "0", "нет", "под заказ" - нет
+    t = cell(text).lower()
+    if not t:
+        return None
+    try:
+        return float(t.replace(",", ".")) > 0
+    except ValueError:
+        pass
+    if t in ("-", "—") or t.startswith(("нет", "под заказ", "ожида", "законч", "no", "out")):
+        return False
+    return True
+
+
 def cell(value):
     if value is None:
         return ""
@@ -157,6 +172,7 @@ def load_table(path, custom_columns=None):
             brand=get("brand"),
             description=get("description"),
             stock=get("stock"),
+            in_stock=parse_stock(get("stock")),
             row=n,
             attrs={headers[i]: values[i] for i in attr_columns if values[i]},
         ))

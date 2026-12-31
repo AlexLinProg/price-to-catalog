@@ -78,6 +78,13 @@ body {
 .x { border: 0; background: none; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted); }
 .group h3 { font-size: 14px; margin: 14px 0 8px; color: var(--muted); font-weight: 600; }
 .group .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+.range { display: flex; gap: 8px; }
+.range input {
+  flex: 1; min-width: 0; padding: 9px 10px;
+  border: 1px solid var(--line); border-radius: 10px; font: inherit;
+}
+.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
 main { padding: 12px; max-width: 1100px; margin: 0 auto; }
 .grid {
   display: grid;
@@ -103,4 +110,6 @@ main { padding: 12px; max-width: 1100px; margin: 0 auto; }
 .card .sku { color: var(--muted); font-size: 12px; }
 .price { font-weight: 700; font-size: 16px; }
 .price s { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+.card.out .pic { opacity: .45; }
+.stock { color: var(--muted); font-size: 12px; }
 .empty { text-align: center; color: var(--muted); padding: 40px 0; }

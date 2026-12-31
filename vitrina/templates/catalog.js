@@ -2,7 +2,7 @@ const DATA = JSON.parse(document.getElementById("data").textContent);
 const SHOP = DATA.shop;
 const PRODUCTS = DATA.products;
 
-const state = { q: "", cat: "", f: {} };
+const state = { q: "", cat: "", f: {}, min: null, max: null, stock: false };
 
 // ё = е, регистр не важен
 function low(s) {
@@ -35,18 +35,22 @@ function priceEl(p) {
 }
 
 function card(p) {
-  const c = el("article", "card");
+  const c = el("article", "card" + (p.stock ? "" : " out"));
   const pic = el("div", "pic");
   if (p.img.length) pic.style.backgroundImage = `url("${p.img[0]}")`;
   else pic.textContent = (p.name || "?").trim()[0].toUpperCase();
   const body = el("div", "body");
   body.append(el("div", "name", p.name), el("div", "sku", "арт. " + p.sku), priceEl(p));
+  if (p.stockText) body.append(el("div", "stock", p.stockText));
   c.append(pic, body);
   return c;
 }
 
 function matches(p) {
   if (state.cat && p.cat !== state.cat) return false;
+  if (state.stock && !p.stock) return false;
+  if (state.min != null && !(p.price >= state.min)) return false;
+  if (state.max != null && !(p.price <= state.max)) return false;
   for (const [key, set] of Object.entries(state.f)) {
     if (set.size && !set.has(p.fv[key])) return false;
   }
@@ -55,7 +59,10 @@ function matches(p) {
 }
 
 function activeFilters() {
-  return Object.values(state.f).reduce((n, set) => n + set.size, 0);
+  let n = Object.values(state.f).reduce((n, set) => n + set.size, 0);
+  if (state.stock) n++;
+  if (state.min != null || state.max != null) n++;
+  return n;
 }
 
 function render() {
@@ -98,12 +105,31 @@ document.getElementById("f-open").addEventListener("click", () => {
 });
 document.getElementById("f-close").addEventListener("click", () => sheet.close());
 document.getElementById("f-apply").addEventListener("click", () => sheet.close());
+function num(v) {
+  const n = parseFloat(String(v).replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+}
+for (const id of ["f-min", "f-max"]) {
+  document.getElementById(id).addEventListener("input", e => {
+    state[id === "f-min" ? "min" : "max"] = num(e.target.value);
+    render();
+  });
+}
+document.getElementById("f-stock").addEventListener("change", e => {
+  state.stock = e.target.checked;
+  render();
+});
+if (PRODUCTS.every(p => p.stock)) document.getElementById("f-stock-box").hidden = true;
+
 document.getElementById("f-reset").addEventListener("click", () => {
   state.f = {};
+  state.min = state.max = null;
+  state.stock = false;
+  for (const id of ["f-min", "f-max"]) document.getElementById(id).value = "";
+  document.getElementById("f-stock").checked = false;
   renderFilters();
   render();
 });
-if (!DATA.filters.length) document.getElementById("f-open").hidden = true;
 
 function renderCats() {
   const nav = document.getElementById("cats");

@@ -29,7 +29,17 @@
     <b>Фильтры</b>
     <button id="f-close" class="x" type="button" aria-label="Закрыть">&times;</button>
   </div>
-  <div id="f-body" class="sheet-body"></div>
+  <div class="sheet-body">
+    <div class="group">
+      <h3>Цена</h3>
+      <div class="range">
+        <input id="f-min" type="number" inputmode="numeric" placeholder="от">
+        <input id="f-max" type="number" inputmode="numeric" placeholder="до">
+      </div>
+    </div>
+    <label id="f-stock-box" class="check"><input id="f-stock" type="checkbox"> только в наличии</label>
+    <div id="f-body"></div>
+  </div>
   <div class="sheet-foot">
     <button id="f-reset" class="btn ghost" type="button">Сбросить</button>
     <button id="f-apply" class="btn" type="button">Показать</button>

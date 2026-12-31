@@ -18,9 +18,18 @@ def product_data(p, i, images):
         "cat": p.category,
         "brand": p.brand,
         "desc": p.description,
+        "stock": p.in_stock is not False,
+        "stockText": stock_text(p),
         "attrs": list(p.attrs.items()),
         "img": [uri for uri in map(images.get, p.photos) if uri],
     }
+
+
+def stock_text(p):
+    if p.in_stock is False:
+        # "под заказ" показываю как есть, а "0" и "нет" - одной фразой
+        return p.stock if p.stock.lower().startswith(("под заказ", "ожида")) else "нет в наличии"
+    return ""
 
 
 def natural_key(text):
