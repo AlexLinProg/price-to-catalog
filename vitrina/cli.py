@@ -7,10 +7,11 @@ from .check import check
 from .config import load_config
 from .images import ImageCache
 from .photos import match_photos
+from .report import build_report, rel
 from .table import load_table
 
 
-def print_report(r, out=sys.stdout):
+def print_report(r, root, out=sys.stdout):
     w = lambda *a: print(*a, file=out)
     w(f"товаров в прайсе: {r.total}")
     if r.no_sku:
@@ -30,7 +31,7 @@ def print_report(r, out=sys.stdout):
     if r.orphans:
         w(f"\nфото, для которых нет товара: {len(r.orphans)}")
         for path in r.orphans:
-            w(f"  {path.name}")
+            w(f"  {rel(path, root)}")
     for msg in r.warnings:
         w(f"! {msg}")
     if r.ok:
@@ -45,6 +46,7 @@ def main(argv=None):
     ap.add_argument("-o", "--out", default="catalog.html", help="куда сохранить каталог (по умолчанию catalog.html)")
     ap.add_argument("--size", type=int, default=900, help="до скольки пикселей ужимать фото (по умолчанию 900)")
     ap.add_argument("--check", action="store_true", help="только проверить, каталог не собирать")
+    ap.add_argument("--report", metavar="FILE", help="сохранить отчёт о проверке в html")
     args = ap.parse_args(argv)
 
     try:
@@ -58,7 +60,12 @@ def main(argv=None):
         print(f"не смог прочитать прайс: {e}", file=sys.stderr)
         return 2
     orphans = match_photos(table.products, args.photos)
-    print_report(check(table, orphans))
+    report = check(table, orphans)
+    print_report(report, args.photos)
+    if args.report:
+        title = f"Проверка прайса: {Path(args.price).name}"
+        Path(args.report).write_text(build_report(table, report, args.photos, title), encoding="utf-8")
+        print(f"\nотчёт: {args.report}")
     if args.check:
         return 0
 
