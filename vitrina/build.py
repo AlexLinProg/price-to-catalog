@@ -71,6 +71,8 @@ def build_catalog(table, cfg, images=None):
             "note": cfg.note,
             "currency": cfg.currency,
             "greeting": cfg.greeting,
+            "telegram": cfg.telegram,
+            "whatsapp": cfg.whatsapp,
         },
         "categories": categories,
         "filters": make_filters(table, cfg),

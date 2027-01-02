@@ -173,3 +173,6 @@ body.has-cart main { padding-bottom: 84px; }
   opacity: 0; transition: opacity .2s; pointer-events: none;
 }
 .toast.on { opacity: 1; }
+.chats { display: flex; gap: 8px; margin-top: 10px; }
+.chats:empty { display: none; }
+.chats .btn { flex: 1; text-align: center; text-decoration: none; }

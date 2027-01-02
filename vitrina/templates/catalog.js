@@ -348,6 +348,33 @@ document.getElementById("c-close").addEventListener("click", () => cartBox.close
 document.getElementById("c-copy").addEventListener("click", () => {
   copyText(orderText()).then(ok => toast(ok ? "Заказ скопирован" : "Не получилось скопировать"));
 });
+// в Telegram текст по ссылке не передать, поэтому сначала копируем, потом открываем чат
+function renderChats() {
+  const box = document.getElementById("c-chats");
+  const links = [];
+  if (SHOP.telegram) {
+    const a = el("a", "btn ghost", "Открыть Telegram");
+    a.href = "https://t.me/" + encodeURIComponent(SHOP.telegram);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.addEventListener("click", () => copyText(orderText()).then(ok => ok && toast("Заказ скопирован, вставьте его в чат")));
+    links.push(a);
+  }
+  if (SHOP.whatsapp) {
+    const a = el("a", "btn ghost", "Отправить в WhatsApp");
+    a.target = "_blank";
+    a.rel = "noopener";
+    // ссылку собираем в момент клика, чтобы попали последние правки
+    a.addEventListener("click", () => {
+      a.href = "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(orderText());
+    });
+    a.href = "https://wa.me/" + SHOP.whatsapp;
+    links.push(a);
+  }
+  box.replaceChildren(...links);
+}
+renderChats();
+
 document.getElementById("c-clear").addEventListener("click", () => {
   if (!confirm("Убрать всё из корзины?")) return;
   cart.clear();
